@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Chrome - 高级控件演示</title>
+  <style>
+    media-controller:not([audio]) {
+      display: block;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    /* 隐藏不可用的按钮 */
+    media-airplay-button[mediaairplayunavailable],
+    media-cast-button[mediacastunavailable],
+    media-pip-button[mediapipunavailable] {
+      display: none;
+    }
+
+    /* 自定义主题颜色 */
+    media-controller {
+      --media-primary-color: #4CAF50;
+      --media-control-background: rgba(0, 0, 0, 0.7);
+    }
+  </style>
+</head>
+<body>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/media-chrome@4/+esm"></script>
+
+  <!-- 高级视频播放器 -->
+  <media-controller
+    defaultsubtitles
+    hotkeys="nospace"
+    keyboardforwardseekoffset="15"
+    keyboardbackwardseekoffset="5">
+    
+    <video
+      slot="media"
+      src="https://stream.mux.com/DS00Spx1CV902MCtPj5WknGlR102V5HFkDe/high.mp4"
+      crossorigin
+      playsinline>
+      <track kind="captions" label="English" srclang="en" src="captions.vtt" default>
+      <track kind="metadata" label="thumbnails" src="storyboard.vtt">
+    </video>
+
+    <!-- 封面图片 -->
+    <media-poster-image
+      slot="poster"
+      src="https://image.mux.com/DS00Spx1CV902MCtPj5WknGlR102V5HFkDe/thumbnail.jpg">
+    </media-poster-image>
+
+    <!-- 加载指示器 -->
+    <media-loading-indicator slot="centered-chrome" noautohide></media-loading-indicator>
+
+    <!-- 上方控制条 -->
+    <media-control-bar slot="top-chrome" style="justify-content: flex-end;">
+      <media-captions-button></media-captions-button>
+      <media-airplay-button></media-airplay-button>
+      <media-cast-button></media-cast-button>
+    </media-control-bar>
+
+    <!-- 主控制条 -->
+    <media-control-bar>
+      <!-- 快退按钮 -->
+      <media-seek-backward-button seekoffset="5"></media-seek-backward-button>
+      
+      <!-- 播放按钮 -->
+      <media-play-button></media-play-button>
+      
+      <!-- 快进按钮 -->
+      <media-seek-forward-button seekoffset="15"></media-seek-forward-button>
+      
+      <!-- 静音按钮 -->
+      <media-mute-button></media-mute-button>
+      
+      <!-- 音量滑块 -->
+      <media-volume-range></media-volume-range>
+      
+      <!-- 时间显示 -->
+      <media-time-display showduration></media-time-display>
+      
+      <!-- 时间轴（带预览） -->
+      <media-time-range>
+        <media-preview-thumbnail slot="preview"></media-preview-thumbnail>
+        <media-preview-time-display slot="preview"></media-preview-time-display>
+      </media-time-range>
+      
+      <!-- 循环播放按钮 -->
+      <media-loop-button></media-loop-button>
+      
+      <!-- 播放速率按钮 -->
+      <media-playback-rate-button></media-playback-rate-button>
+      
+      <!-- 画中画按钮 -->
+      <media-pip-button></media-pip-button>
+      
+      <!-- 全屏按钮 -->
+      <media-fullscreen-button></media-fullscreen-button>
+
+      <!-- 设置菜单 -->
+      <media-settings-menu-button>
+        <media-settings-menu hidden anchor="auto">
+          <media-settings-menu-item>
+            Speed
+            <media-playback-rate-menu slot="submenu" hidden></media-playback-rate-menu>
+          </media-settings-menu-item>
+        </media-settings-menu>
+      </media-settings-menu-button>
+    </media-control-bar>
+  </media-controller>
+
+  <p style="margin-top: 20px; font-family: system-ui;">
+    完整功能演示：包含快进快退、预览缩略图、字幕、画中画、设置菜单等所有控件。
+  </p>
+</body>
+</html>

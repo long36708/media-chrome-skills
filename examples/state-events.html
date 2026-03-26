@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Chrome - 状态事件监听</title>
+  <style>
+    media-controller:not([audio]) {
+      display: block;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    #event-log {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f5f5f5;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .event-item {
+      margin: 5px 0;
+      padding: 5px;
+      background: #fff;
+      border-left: 3px solid #0078ff;
+    }
+
+    .event-name {
+      font-weight: bold;
+      color: #0078ff;
+    }
+
+    .event-detail {
+      color: #666;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/media-chrome@4/+esm"></script>
+
+  <media-controller id="my-player">
+    <video
+      slot="media"
+      id="my-video"
+      src="https://stream.mux.com/DS00Spx1CV902MCtPj5WknGlR102V5HFkDe/high.mp4"
+      crossorigin
+      playsinline>
+    </video>
+
+    <media-control-bar>
+      <media-play-button></media-play-button>
+      <media-mute-button></media-mute-button>
+      <media-volume-range></media-volume-range>
+      <media-time-display showduration></media-time-display>
+      <media-time-range></media-time-range>
+      <media-fullscreen-button></media-fullscreen-button>
+    </media-control-bar>
+  </media-controller>
+
+  <div id="event-log">
+    <div style="font-weight: bold; margin-bottom: 10px;">事件日志：</div>
+  </div>
+
+  <script>
+    const controller = document.getElementById('my-player');
+    const eventLog = document.getElementById('event-log');
+    const video = document.getElementById('my-video');
+
+    // 日志函数
+    function logEvent(eventName, detail = '') {
+      const item = document.createElement('div');
+      item.className = 'event-item';
+      item.innerHTML = `
+        <span class="event-name">${eventName}</span>
+        <span class="event-detail">${detail}</span>
+      `;
+      eventLog.appendChild(item);
+      eventLog.scrollTop = eventLog.scrollHeight;
+      
+      // 限制日志数量
+      const items = eventLog.querySelectorAll('.event-item');
+      if (items.length > 50) {
+        items[0].remove();
+      }
+    }
+
+    // 监听请求事件（用户操作）
+    const requestEvents = [
+      'mediaplayrequest',
+      'mediapauserequest',
+      'mediamuterequest',
+      'mediaunmuterequest',
+      'mediavolumerequest',
+      'mediaseekrequest',
+      'mediafullscreenrequest',
+      'mediaexitfullscreenrequest',
+    ];
+
+    requestEvents.forEach(event => {
+      controller.addEventListener(event, (e) => {
+        logEvent(event, JSON.stringify(e.detail || {}));
+      });
+    });
+
+    // 监听状态变更事件
+    const stateChangeEvents = [
+      'mediapausedchange',
+      'mediavolumechange',
+      'mediamutedchange',
+      'mediatimeupdate',
+      'mediadurationchange',
+      'mediafullscreenchange',
+    ];
+
+    stateChangeEvents.forEach(event => {
+      controller.addEventListener(event, (e) => {
+        logEvent(event, JSON.stringify(e.detail || {}));
+      });
+    });
+
+    // 监听原生 video 事件
+    video.addEventListener('play', () => logEvent('video.play'));
+    video.addEventListener('pause', () => logEvent('video.pause'));
+    video.addEventListener('timeupdate', () => {
+      // 避免过多日志，只在整数秒时记录
+      if (Math.floor(video.currentTime) !== video.currentTime) return;
+      logEvent('video.timeupdate', `time: ${video.currentTime.toFixed(1)}s`);
+    });
+    video.addEventListener('volumechange', () => {
+      logEvent('video.volumechange', `volume: ${video.volume.toFixed(2)}`);
+    });
+
+    // 初始提示
+    logEvent('就绪', '播放器已初始化，点击控件查看事件');
+  </script>
+
+  <p style="margin-top: 20px; font-family: system-ui;">
+    状态事件监听示例。所有用户操作和状态变更都会记录到下方日志中。
+  </p>
+</body>
+</html>

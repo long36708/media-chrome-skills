@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Chrome - YouTube 嵌入</title>
+  <style>
+    media-controller:not([audio]) {
+      display: block;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+  <!-- 引入 Media Chrome -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/media-chrome@4/+esm"></script>
+  
+  <!-- 引入 YouTube Video Element -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/youtube-video-element@1.0/+esm"></script>
+
+  <!-- YouTube 视频播放器 -->
+  <media-controller>
+    <!-- 使用 youtube-video 元素 -->
+    <youtube-video
+      slot="media"
+      src="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+      playsinline>
+    </youtube-video>
+
+    <!-- 控制条 -->
+    <media-control-bar>
+      <media-play-button></media-play-button>
+      <media-mute-button></media-mute-button>
+      <media-volume-range></media-volume-range>
+      <media-time-display showduration></media-time-display>
+      <media-time-range></media-time-range>
+      <media-fullscreen-button></media-fullscreen-button>
+    </media-control-bar>
+  </media-controller>
+
+  <p style="margin-top: 20px; font-family: system-ui;">
+    YouTube 视频嵌入示例。需要引入 <code>youtube-video-element</code>。支持使用统一的 Media Chrome 控件控制 YouTube 视频。
+  </p>
+</body>
+</html>

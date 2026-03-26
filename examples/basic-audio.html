@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Chrome - 基础音频播放器</title>
+  <style>
+    /* 音频播放器样式 */
+    media-controller[audio] {
+      display: block;
+      width: 100%;
+      max-width: 600px;
+      background: #f5f5f5;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    /* 暗色主题 */
+    @media (prefers-color-scheme: dark) {
+      media-controller[audio] {
+        background: #1a1a1a;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 引入 Media Chrome -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/media-chrome@4/+esm"></script>
+
+  <!-- 基础音频播放器（注意 audio 属性） -->
+  <media-controller audio>
+    <!-- 音频元素 -->
+    <audio
+      slot="media"
+      src="https://stream.mux.com/O4h5z00885HEucNNa1rV02wZapcGp01FXXoJd35AHmGX7g/audio.m4a"
+    ></audio>
+
+    <!-- 控制条 -->
+    <media-control-bar>
+      <!-- 播放按钮 -->
+      <media-play-button></media-play-button>
+      
+      <!-- 时间显示（showduration 显示总时长） -->
+      <media-time-display showduration></media-time-display>
+      
+      <!-- 时间轴 -->
+      <media-time-range></media-time-range>
+      
+      <!-- 播放速率按钮 -->
+      <media-playback-rate-button></media-playback-rate-button>
+      
+      <!-- 静音按钮 -->
+      <media-mute-button></media-mute-button>
+      
+      <!-- 音量滑块 -->
+      <media-volume-range></media-volume-range>
+    </media-control-bar>
+  </media-controller>
+
+  <p style="margin-top: 20px; font-family: system-ui;">
+    这是一个最小化的音频播放器示例。使用 <code>audio</code> 属性标记为音频模式。
+  </p>
+</body>
+</html>

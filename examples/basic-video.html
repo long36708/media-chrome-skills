@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Chrome - 基础视频播放器</title>
+  <style>
+    /* 防止布局偏移 */
+    media-controller:not([audio]) {
+      display: block;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    /* 响应式 */
+    @media (max-width: 640px) {
+      media-controller:not([audio]) {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 引入 Media Chrome -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/media-chrome@4/+esm"></script>
+
+  <!-- 基础视频播放器 -->
+  <media-controller>
+    <!-- 媒体元素（必须使用 slot="media"） -->
+    <video
+      slot="media"
+      src="https://stream.mux.com/DS00Spx1CV902MCtPj5WknGlR102V5HFkDe/high.mp4"
+      crossorigin
+      playsinline
+    >
+      <!-- 预览缩略图轨道（可选） -->
+      <track
+        label="thumbnails"
+        default
+        kind="metadata"
+        src="https://image.mux.com/DS00Spx1CV902MCtPj5WknGlR102V5HFkDe/storyboard.vtt"
+      />
+    </video>
+
+    <!-- 控制条 -->
+    <media-control-bar>
+      <!-- 播放按钮 -->
+      <media-play-button></media-play-button>
+      
+      <!-- 静音按钮 -->
+      <media-mute-button></media-mute-button>
+      
+      <!-- 音量滑块 -->
+      <media-volume-range></media-volume-range>
+      
+      <!-- 时间显示 -->
+      <media-time-display showduration></media-time-display>
+      
+      <!-- 时间轴进度条 -->
+      <media-time-range></media-time-range>
+      
+      <!-- 画中画按钮（自动隐藏不可用时） -->
+      <media-pip-button></media-pip-button>
+      
+      <!-- 全屏按钮 -->
+      <media-fullscreen-button></media-fullscreen-button>
+    </media-control-bar>
+  </media-controller>
+
+  <p style="margin-top: 20px; font-family: system-ui;">
+    这是一个最小化的视频播放器示例。包含播放、静音、音量、时间轴和全屏控件。
+  </p>
+</body>
+</html>

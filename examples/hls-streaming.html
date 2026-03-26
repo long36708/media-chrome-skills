@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Chrome - HLS 流媒体播放</title>
+  <style>
+    media-controller:not([audio]) {
+      display: block;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+  <!-- 引入 Media Chrome -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/media-chrome@4/+esm"></script>
+  
+  <!-- 引入 HLS Video Element -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/hls-video-element@1.1/+esm"></script>
+
+  <!-- HLS 流媒体播放器 -->
+  <media-controller
+    defaultsubtitles
+    keyboardforwardseekoffset="15"
+    keyboardbackwardseekoffset="5">
+    
+    <!-- 使用 hls-video 元素 -->
+    <hls-video
+      slot="media"
+      src="https://stream.mux.com/VZtzUzGRv02OhRnZCxcNg49OilvolTqdnFLEqBsTwaxU/high.mp4"
+      stream-type="on-demand"
+      crossorigin
+      playsinline>
+      
+      <!-- 预览缩略图轨道 -->
+      <track
+        kind="metadata"
+        label="thumbnails"
+        src="https://image.mux.com/VZtzUzGRv02OhRnZCxcNg49OilvolTqdnFLEqBsTwaxU/storyboard.vtt">
+      
+      <!-- 章节轨道 -->
+      <track
+        kind="chapters"
+        label="Chapters"
+        src="chapters.vtt"
+        default>
+    </hls-video>
+
+    <!-- 控制条 -->
+    <media-control-bar>
+      <media-play-button></media-play-button>
+      <media-mute-button></media-mute-button>
+      <media-volume-range></media-volume-range>
+      <media-time-display showduration></media-time-display>
+      
+      <!-- 时间轴（带预览） -->
+      <media-time-range>
+        <media-preview-thumbnail slot="preview"></media-preview-thumbnail>
+        <media-preview-time-display slot="preview"></media-preview-time-display>
+      </media-time-range>
+      
+      <media-duration-display></media-duration-display>
+      <media-pip-button></media-pip-button>
+      <media-fullscreen-button></media-fullscreen-button>
+
+      <!-- 设置菜单（包含画质选择） -->
+      <media-settings-menu-button>
+        <media-settings-menu hidden anchor="auto">
+          <media-settings-menu-item>
+            Speed
+            <media-playback-rate-menu slot="submenu" hidden></media-playback-rate-menu>
+          </media-settings-menu-item>
+          <media-settings-menu-item>
+            Quality
+            <media-rendition-menu slot="submenu" hidden></media-rendition-menu>
+          </media-settings-menu-item>
+        </media-settings-menu>
+      </media-settings-menu-button>
+    </media-control-bar>
+  </media-controller>
+
+  <p style="margin-top: 20px; font-family: system-ui;">
+    HLS 流媒体播放示例。需要引入 <code>hls-video-element</code>。支持自适应码率、预览缩略图、章节标记。
+  </p>
+</body>
+</html>

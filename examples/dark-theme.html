@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Chrome - 暗色主题定制</title>
+  <style>
+    body {
+      background: #1a1a1a;
+      margin: 20px;
+    }
+
+    media-controller:not([audio]) {
+      display: block;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      
+      /* 自定义主题颜色 */
+      --media-primary-color: #00d4ff;
+      --media-secondary-color: #ffffff;
+      --media-text-color: #ffffff;
+      --media-icon-color: #ffffff;
+      
+      /* 控件背景 */
+      --media-control-background: rgba(0, 0, 0, 0.8);
+      --media-control-hover-background: rgba(0, 212, 255, 0.2);
+      
+      /* 控件尺寸 */
+      --media-control-height: 52px;
+      --media-control-padding: 12px;
+      --media-button-icon-width: 28px;
+      --media-button-icon-height: 28px;
+      
+      /* 时间轴样式 */
+      --media-time-range-buffered-color: rgba(255, 255, 255, 0.3);
+      --media-range-track-background: rgba(255, 255, 255, 0.2);
+      --media-range-thumb-background: var(--media-primary-color);
+      --media-range-bar-color: var(--media-primary-color);
+      
+      /* 字体 */
+      --media-font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --media-font-size: 15px;
+      --media-font-weight: 600;
+    }
+
+    /* 预览样式 */
+    media-preview-thumbnail {
+      --media-preview-thumbnail-background: #000;
+      --media-preview-thumbnail-border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0, 212, 255, 0.3);
+    }
+
+    /* 按钮悬停效果 */
+    media-play-button:hover,
+    media-mute-button:hover,
+    media-fullscreen-button:hover {
+      background: rgba(0, 212, 255, 0.15);
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/media-chrome@4/+esm"></script>
+
+  <media-controller>
+    <video
+      slot="media"
+      src="https://stream.mux.com/DS00Spx1CV902MCtPj5WknGlR102V5HFkDe/high.mp4"
+      crossorigin
+      playsinline>
+      <track kind="metadata" label="thumbnails" src="https://image.mux.com/DS00Spx1CV902MCtPj5WknGlR102V5HFkDe/storyboard.vtt">
+    </video>
+
+    <media-control-bar>
+      <media-play-button></media-play-button>
+      <media-mute-button></media-mute-button>
+      <media-volume-range></media-volume-range>
+      <media-time-display showduration></media-time-display>
+      
+      <media-time-range>
+        <media-preview-thumbnail slot="preview"></media-preview-thumbnail>
+        <media-preview-time-display slot="preview"></media-preview-time-display>
+      </media-time-range>
+      
+      <media-pip-button></media-pip-button>
+      <media-fullscreen-button></media-fullscreen-button>
+    </media-control-bar>
+  </media-controller>
+
+  <p style="margin-top: 20px; font-family: system-ui; color: #ccc;">
+    暗色主题定制示例。使用 CSS 变量自定义颜色、尺寸、字体等样式。
+  </p>
+</body>
+</html>

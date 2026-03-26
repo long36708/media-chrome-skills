@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Chrome - 响应式布局</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui;
+      padding: 20px;
+    }
+
+    .player-container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    media-controller:not([audio]) {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    /* 响应式控件布局 */
+    /* 大屏幕：显示所有控件 */
+    @media (min-width: 768px) {
+      media-control-bar {
+        /* 默认显示所有 */
+      }
+    }
+
+    /* 中等屏幕：隐藏音量滑块 */
+    @media (max-width: 767px) {
+      media-volume-range {
+        display: none;
+      }
+      
+      media-time-display {
+        font-size: 12px;
+      }
+    }
+
+    /* 小屏幕：隐藏更多控件 */
+    @media (max-width: 480px) {
+      media-pip-button {
+        display: none;
+      }
+      
+      media-playback-rate-button {
+        display: none;
+      }
+      
+      /* 简化时间显示 */
+      media-time-display {
+        /* 只显示当前时间 */
+      }
+      
+      /* 减小控件高度 */
+      media-controller {
+        --media-control-height: 44px;
+        --media-button-icon-width: 20px;
+        --media-button-icon-height: 20px;
+      }
+    }
+
+    /* 超小屏幕：只保留核心控件 */
+    @media (max-width: 360px) {
+      media-seek-backward-button,
+      media-seek-forward-button,
+      media-loop-button {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/media-chrome@4/+esm"></script>
+
+  <div class="player-container">
+    <media-controller>
+      <video
+        slot="media"
+        src="https://stream.mux.com/DS00Spx1CV902MCtPj5WknGlR102V5HFkDe/high.mp4"
+        crossorigin
+        playsinline>
+      </video>
+
+      <media-control-bar>
+        <!-- 核心控件（始终显示） -->
+        <media-play-button></media-play-button>
+        <media-mute-button></media-mute-button>
+        
+        <!-- 音量滑块（中等屏幕隐藏） -->
+        <media-volume-range></media-volume-range>
+        
+        <media-time-display showduration></media-time-display>
+        
+        <!-- 时间轴 -->
+        <media-time-range></media-time-range>
+        
+        <!-- 快退快进（超小屏幕隐藏） -->
+        <media-seek-backward-button></media-seek-backward-button>
+        <media-seek-forward-button></media-seek-forward-button>
+        
+        <!-- 次要控件（小屏幕隐藏） -->
+        <media-playback-rate-button></media-playback-rate-button>
+        <media-pip-button></media-pip-button>
+        <media-fullscreen-button></media-fullscreen-button>
+      </media-control-bar>
+    </media-controller>
+  </div>
+
+  <p style="margin-top: 20px; font-family: system-ui; text-align: center;">
+    调整浏览器窗口大小查看响应式效果。控件会根据屏幕尺寸自动显示/隐藏。
+  </p>
+</body>
+</html>
