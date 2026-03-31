@@ -2,422 +2,173 @@
 
 ## 容器组件
 
-### media-controller
-
-**核心控制器** - 管理所有媒体状态和事件分发
-
-**属性：**
-- `audio` - 标记为音频播放器
-- `defaultsubtitles` - 默认开启字幕
-- `hotkeys` - 热键配置（如 `nospace noarrowleft`）
-- `keyboardforwardseekoffset` - 快进偏移量（秒）
-- `keyboardbackwardseekoffset` - 快退偏移量（秒）
-- `nohotkeys` - 禁用所有热键
-- `novolumepref` - 不保存音量偏好
-- `storage` - 自定义存储键名
-
-**Slots:**
-- `media` - 媒体元素（video/audio/其他）
-- `poster` - 封面图片
-- `centered-chrome` - 居中控件（如加载指示器）
-- `top-chrome` - 上方控件区域
-- `bottom-chrome` - 下方控件区域（默认）
-
-**状态属性（只读）：**
-- `mediapaused` - 是否暂停
-- `mediamuted` - 是否静音
-- `mediavolume` - 音量值（0-1）
-- `mediatime` - 当前时间
-- `mediaduration` - 总时长
-- `mediabuffered` - 缓冲进度
-- `mediaplaybackrate` - 播放速率
-- `mediaisfullscreen` - 是否全屏
-
-### media-control-bar
-
-**控制条容器** - 水平排列控制组件
-
-**属性：**
-- 无特殊属性
-
-**Slots:**
-- 默认 slot - 接受任意控制组件
-
----
+| 组件 | 说明 | 关键属性 |
+|------|------|----------|
+| `<media-controller>` | 核心控制器，管理所有媒体状态和事件 | `audio`, `hotkeys`, `defaultsubtitles`, `breakpoints`, `keyboardforwardseekoffset`, `keyboardbackwardseekoffset`, `defaultstreamtype` |
+| `<media-control-bar>` | 控制条容器，水平排列控件，自动布局 | - |
 
 ## 按钮类组件
 
-### media-play-button
-
-**播放/暂停按钮**
-
-**属性：**
-- 无特殊属性
-
-**状态属性（只读）：**
-- `mediapaused` - 暂停状态
-
-### media-mute-button
-
-**静音按钮**
-
-**属性：**
-- 无特殊属性
-
-**状态属性（只读）：**
-- `mediamuted` - 静音状态
-- `mediavolume` - 音量值
-
-### media-fullscreen-button
-
-**全屏按钮**
-
-**属性：**
-- 无特殊属性
-
-**状态属性（只读）：**
-- `mediaisfullscreen` - 全屏状态
-
-### media-pip-button
-
-**画中画按钮**
-
-**属性：**
-- 无特殊属性
-
-**状态属性（只读）：**
-- `mediaispip` - 画中画状态
-- `mediapipunavailable` - 画中画不可用
-
-### media-airplay-button
-
-**AirPlay 投屏按钮**
-
-**状态属性（只读）：**
-- `mediaairplayunavailable` - AirPlay 不可用
-
-### media-cast-button
-
-**Chromecast 投屏按钮**
-
-**状态属性（只读）：**
-- `mediacastunavailable` - Cast 不可用
-
-### media-captions-button
-
-**字幕按钮**
-
-**状态属性（只读）：**
-- `mediasubtitleslist` - 字幕列表
-- `mediasubtitlesshowing` - 当前显示的字幕
-
-### media-loop-button
-
-**循环播放按钮**
-
-**状态属性（只读）：**
-- `medialooped` - 循环状态
-
-### media-playback-rate-button
-
-**播放速率按钮**
-
-**属性：**
-- `rates` - 速率选项（如 `0.5 0.75 1 1.25 1.5 2`）
-
-**状态属性（只读）：**
-- `mediaplaybackrate` - 当前速率
-
-### media-seek-forward-button
-
-**快进按钮**
-
-**属性：**
-- `seekoffset` - 快进秒数（默认 30）
-
-### media-seek-backward-button
-
-**快退按钮**
-
-**属性：**
-- `seekoffset` - 快退秒数（默认 10）
-
-### media-live-button
-
-**直播指示器/按钮**
-
-**状态属性（只读）：**
-- `medialivestate` - 直播状态
-
----
+| 组件 | 说明 | 关键属性 | Slot |
+|------|------|----------|------|
+| `<media-play-button>` | 播放/暂停 | - | `play`, `pause`, `icon` |
+| `<media-mute-button>` | 静音/取消静音 | - | `muted`, `unmuted`, `volume-high`, `volume-low`, `volume-off`, `icon` |
+| `<media-fullscreen-button>` | 全屏切换 | - | `enter-fullscreen`, `exit-fullscreen`, `icon` |
+| `<media-pip-button>` | 画中画 | - | `enter-pip`, `exit-pip`, `icon` |
+| `<media-airplay-button>` | AirPlay 投屏 | - | `airplay`, `icon` |
+| `<media-cast-button>` | Chromecast 投屏 | - | `cast`, `icon` |
+| `<media-captions-button>` | 字幕开关 | - | `on`, `off`, `icon` |
+| `<media-live-button>` | 直播指示器 | - | `live`, `icon` |
+| `<media-loop-button>` | 循环播放 | - | `on`, `off`, `icon` |
+| `<media-playback-rate-button>` | 播放速率 | - | - |
+| `<media-seek-forward-button>` | 快进 | `seekoffset` | `seek-forward`, `icon` |
+| `<media-seek-backward-button>` | 快退 | `seekoffset` | `seek-backward`, `icon` |
+| `<media-settings-menu-button>` | 设置菜单按钮 | - | `icon` |
 
 ## 显示类组件
 
-### media-time-display
-
-**当前时间显示**
-
-**属性：**
-- `showduration` - 显示总时长
-- `remaining` - 显示剩余时间
-- `toggle` - 点击切换显示模式
-
-**状态属性（只读）：**
-- `mediatime` - 当前时间
-- `mediaduration` - 总时长
-
-### media-duration-display
-
-**总时长显示**
-
-**状态属性（只读）：**
-- `mediaduration` - 总时长
-
-### media-poster-image
-
-**封面图片**
-
-**属性：**
-- `src` - 图片 URL
-- 无其他特殊属性
-
-**Slots:**
-- `poster` - 必须使用此 slot
-
-### media-loading-indicator
-
-**加载指示器**
-
-**属性：**
-- `noautohide` - 不自动隐藏
-
-### media-preview-thumbnail
-
-**预览缩略图**
-
-**Slots:**
-- `preview` - 在 time-range 中使用
-
-### media-preview-time-display
-
-**预览时间显示**
-
-**Slots:**
-- `preview` - 在 time-range 中使用
-
-### media-preview-chapter-display
-
-**章节预览显示**
-
-**Slots:**
-- `preview` - 在 time-range 中使用
-
-### media-text-display
-
-**文本显示组件**
-
-**Slots:**
-- 默认 slot - 显示文本内容
-
----
+| 组件 | 说明 | 关键属性 |
+|------|------|----------|
+| `<media-time-display>` | 当前时间 | `showduration`（同时显示总时长） |
+| `<media-duration-display>` | 总时长 | - |
+| `<media-poster-image>` | 封面图片 | `src`, `crossorigin`, `placeholder`, `slot="poster"` |
+| `<media-loading-indicator>` | 加载指示器 | - |
+| `<media-preview-thumbnail>` | 预览缩略图 | `src`, `time`, `maxCanvasWidth`, `maxCanvasHeight`, 配合 `<media-time-range>` 使用 |
+| `<media-text-display>` | 文本显示 | 用于主题中显示标题等 |
 
 ## 滑块类组件
 
-### media-time-range
+| 组件 | 说明 | 关键属性 |
+|------|------|----------|
+| `<media-time-range>` | 时间轴进度条 | `step`, `no-preview` | 
+| `<media-volume-range>` | 音量滑块 | `step`, `min`, `max` |
 
-**时间轴进度条**
+### media-time-range Slots
 
-**属性：**
-- 无特殊属性
+| Slot | 说明 |
+|------|------|
+| `preview` | 预览内容区域（缩略图、时间等） |
+| `preview-chapter` | 章节预览文本 |
+| `preview-time` | 预览时间文本 |
+| `preview-thumbnail` | 预览缩略图 |
 
-**Slots:**
-- `preview` - 预览元素（thumbnail, time-display, chapter-display）
+### media-time-range Parts
 
-**状态属性（只读）：**
-- `mediatime` - 当前时间
-- `mediaduration` - 总时长
-- `mediabuffered` - 缓冲进度
-
-**CSS 变量：**
-- `--media-time-range-buffered-color` - 缓冲颜色
-- `--media-time-range-progress-color` - 进度颜色
-- `--media-range-track-background` - 轨道背景
-
-### media-volume-range
-
-**音量滑块**
-
-**属性：**
-- 无特殊属性
-
-**状态属性（只读）：**
-- `mediavolume` - 音量值
-- `mediamuted` - 静音状态
-
----
+| Part | 说明 |
+|------|------|
+| `preview-box` | 预览浮层容器 |
+| `progress` | 已播放进度条 |
+| `buffered` | 缓冲进度条 |
+| `track` | 轨道背景 |
+| `thumb` | 滑块手柄 |
 
 ## 菜单类组件
 
-### media-settings-menu
+| 组件 | 说明 | 关键属性 |
+|------|------|----------|
+| `<media-settings-menu>` | 设置菜单容器 | `anchor`（定位方式：`auto`, `top right` 等） |
+| `<media-settings-menu-item>` | 设置菜单项 | - |
+| `<media-captions-menu>` | 字幕选择菜单 | - |
+| `<media-rendition-menu>` | 画质选择菜单 | - |
+| `<media-audio-track-menu>` | 音轨选择菜单 | - |
+| `<media-playback-rate-menu>` | 播放速率菜单 | - |
+| `<media-context-menu>` | 右键上下文菜单 | - |
 
-**设置菜单**
+### 菜单使用模式
 
-**属性：**
-- `hidden` - 默认隐藏
-- `anchor` - 锚点位置（`auto`, `top`, `bottom`）
-
-**Slots:**
-- 默认 slot - `media-settings-menu-item` 元素
-
-### media-settings-menu-item
-
-**设置菜单项**
-
-**Slots:**
-- `submenu` - 子菜单（如 `media-playback-rate-menu`）
-
-### media-captions-menu
-
-**字幕选择菜单**
-
-**状态属性（只读）：**
-- `mediasubtitleslist` - 字幕列表
-- `mediasubtitlesshowing` - 当前字幕
-
-### media-rendition-menu
-
-**画质选择菜单**
-
-**状态属性（只读）：**
-- `mediarenditionlist` - 画质列表
-- `mediarenditionselected` - 当前画质
-
-### media-audio-track-menu
-
-**音轨选择菜单**
-
-**状态属性（只读）：**
-- `mediaaudiotracklist` - 音轨列表
-- `mediaaudiotrackselected` - 当前音轨
-
-### media-playback-rate-menu
-
-**播放速率菜单**
-
-**状态属性（只读）：**
-- `mediaplaybackrate` - 当前速率
-
-### media-settings-menu-button
-
-**设置菜单按钮**
-
-**Slots:**
-- 默认 slot - `media-settings-menu` 元素
-
----
-
-## 对话框类组件
-
-### media-chrome-dialog
-
-**对话框基类**
-
-**属性：**
-- `open` - 打开状态
-
-### media-error-dialog
-
-**错误对话框**
-
-**Slots:**
-- 默认 slot - 错误消息内容
-
-### media-keyboard-shortcuts-dialog
-
-**键盘快捷键对话框**
-
----
-
-## 工具类组件
-
-### media-tooltip
-
-**工具提示组件**
-
-**属性：**
-- `placement` - 位置（`top`, `bottom`, `left`, `right`）
-
-### media-gesture-receiver
-
-**手势接收器**
-
-**属性：**
-- `gesture` - 手势类型
-
-### media-theme-element
-
-**主题元素基类**
-
-**Slots:**
-- 默认 slot - `media-controller` 元素
-
----
-
-## 组件组合模式
-
-### 最小视频播放器
 ```html
-<media-controller>
-  <video slot="media" src="video.mp4"></video>
-  <media-control-bar>
-    <media-play-button></media-play-button>
-    <media-mute-button></media-mute-button>
-    <media-time-range></media-time-range>
-    <media-fullscreen-button></media-fullscreen-button>
-  </media-control-bar>
-</media-controller>
+<!-- 基础设置菜单 -->
+<media-settings-menu-button>
+  <media-settings-menu hidden anchor="auto">
+    <media-settings-menu-item>
+      Speed
+      <media-playback-rate-menu slot="submenu" hidden></media-playback-rate-menu>
+    </media-settings-menu-item>
+    <media-settings-menu-item>
+      Quality
+      <media-rendition-menu slot="submenu" hidden></media-rendition-menu>
+    </media-settings-menu-item>
+    <media-settings-menu-item>
+      Captions
+      <media-captions-menu slot="submenu" hidden></media-captions-menu>
+    </media-settings-menu-item>
+    <media-settings-menu-item>
+      Audio
+      <media-audio-track-menu slot="submenu" hidden></media-audio-track-menu>
+    </media-settings-menu-item>
+  </media-settings-menu>
+</media-settings-menu-button>
 ```
 
-### 完整功能播放器
+---
+
+## React 包装组件命名
+
+所有 React 包装组件使用 PascalCase 命名：
+
+| Web Component | React Component |
+|---------------|-----------------|
+| `<media-controller>` | `<MediaController>` |
+| `<media-control-bar>` | `<MediaControlBar>` |
+| `<media-play-button>` | `<MediaPlayButton>` |
+| `<media-mute-button>` | `<MediaMuteButton>` |
+| `<media-fullscreen-button>` | `<MediaFullscreenButton>` |
+| `<media-pip-button>` | `<MediaPipButton>` |
+| `<media-airplay-button>` | `<MediaAirplayButton>` |
+| `<media-cast-button>` | `<MediaCastButton>` |
+| `<media-captions-button>` | `<MediaCaptionsButton>` |
+| `<media-live-button>` | `<MediaLiveButton>` |
+| `<media-loop-button>` | `<MediaLoopButton>` |
+| `<media-playback-rate-button>` | `<MediaPlaybackRateButton>` |
+| `<media-playback-rate-menu>` | `<MediaPlaybackRateMenu>` |
+| `<media-seek-forward-button>` | `<MediaSeekForwardButton>` |
+| `<media-seek-backward-button>` | `<MediaSeekBackwardButton>` |
+| `<media-settings-menu-button>` | `<MediaSettingsMenuButton>` |
+| `<media-settings-menu>` | `<MediaSettingsMenu>` |
+| `<media-settings-menu-item>` | `<MediaSettingsMenuItem>` |
+| `<media-time-display>` | `<MediaTimeDisplay>` |
+| `<media-duration-display>` | `<MediaDurationDisplay>` |
+| `<media-time-range>` | `<MediaTimeRange>` |
+| `<media-volume-range>` | `<MediaVolumeRange>` |
+| `<media-poster-image>` | `<MediaPosterImage>` |
+| `<media-loading-indicator>` | `<MediaLoadingIndicator>` |
+| `<media-preview-thumbnail>` | `<MediaPreviewThumbnail>` |
+| `<media-captions-menu>` | `<MediaCaptionsMenu>` |
+| `<media-rendition-menu>` | `<MediaRenditionMenu>` |
+| `<media-audio-track-menu>` | `<MediaAudioTrackMenu>` |
+| `<media-text-display>` | `<MediaTextDisplay>` |
+| `<media-context-menu>` | `<MediaContextMenu>` |
+
+---
+
+## media-controller Slots 布局
+
+| Slot | 位置 | 说明 |
+|------|------|------|
+| `media` | 底层 | 媒体元素（必需） |
+| `poster` | 媒体上方 | 封面图片 |
+| (default) | 底部 (bottom-chrome) | 默认控件区域 |
+| `top-chrome` | 顶部 | 顶部控件 |
+| `middle-chrome` | 中间 | 中间层（字幕等） |
+| `centered-chrome` | 居中 | 居中控件（大播放按钮等） |
+| `bottom-chrome` | 底部 | 底部控件 |
+
+---
+
+## 安装
+
+```bash
+npm install media-chrome
+```
+
 ```html
-<media-controller defaultsubtitles>
-  <video slot="media" src="video.mp4">
-    <track kind="captions" src="captions.vtt">
-    <track kind="metadata" label="thumbnails" src="thumbnails.vtt">
-  </video>
-  
-  <media-poster-image slot="poster" src="poster.jpg"></media-poster-image>
-  <media-loading-indicator slot="centered-chrome"></media-loading-indicator>
-  
-  <media-control-bar slot="top-chrome">
-    <media-captions-button></media-captions-button>
-  </media-control-bar>
-  
-  <media-control-bar>
-    <media-seek-backward-button></media-seek-backward-button>
-    <media-play-button></media-play-button>
-    <media-seek-forward-button></media-seek-forward-button>
-    <media-mute-button></media-mute-button>
-    <media-volume-range></media-volume-range>
-    <media-time-display showduration></media-time-display>
-    <media-time-range>
-      <media-preview-thumbnail slot="preview"></media-preview-thumbnail>
-      <media-preview-time-display slot="preview"></media-preview-time-display>
-    </media-time-range>
-    <media-pip-button></media-pip-button>
-    <media-fullscreen-button></media-fullscreen-button>
-    <media-settings-menu-button>
-      <media-settings-menu hidden>
-        <media-settings-menu-item>
-          Speed
-          <media-playback-rate-menu slot="submenu" hidden></media-playback-rate-menu>
-        </media-settings-menu-item>
-        <media-settings-menu-item>
-          Quality
-          <media-rendition-menu slot="submenu" hidden></media-rendition-menu>
-        </media-settings-menu-item>
-      </media-settings-menu>
-    </media-settings-menu-button>
-  </media-control-bar>
-</media-controller>
+<!-- CDN -->
+<script type="module" src="https://cdn.jsdelivr.net/npm/media-chrome@4/+esm"></script>
+```
+
+主题组件需要额外引入：
+
+```js
+import "media-chrome";
+import "media-chrome/media-theme-element";
 ```

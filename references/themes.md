@@ -2,7 +2,282 @@
 
 ## 主题概述
 
-Media Chrome 提供灵活的主题系统，支持通过 CSS 变量定制外观，也支持创建完全自定义的主题组件。
+Media Chrome 提供灵活的主题系统，支持两种主题方式：
+1. **CSS 变量主题** - 通过 CSS 变量定制控件外观
+2. **`<media-theme>` 模板主题** - 通过 `<template>` 创建可移植的完整播放器主题，支持变量、条件、片段等高级特性
+
+---
+
+## `<media-theme>` 模板主题（推荐用于第三方分发）
+
+### 引入
+
+```js
+import "media-chrome";
+import "media-chrome/media-theme-element";
+```
+
+### 基础用法
+
+`<media-theme>` 是一个模板渲染器，通过 `<template>` 定义播放器结构，通过 `template` 属性关联。
+
+```html
+<template id="hello-theme">Hello world</template>
+<media-theme template="hello-theme"></media-theme>
+```
+
+### 创建播放器主题
+
+在模板中使用 `<slot name="media" slot="media">` 转发媒体元素到 media-controller：
+
+```html
+<template id="tiny-theme">
+  <media-controller>
+    <slot name="media" slot="media"></slot>
+    <media-control-bar>
+      <media-play-button></media-play-button>
+    </media-control-bar>
+  </media-controller>
+</template>
+
+<media-theme template="tiny-theme">
+  <video
+    slot="media"
+    src="https://stream.mux.com/A3VXy02VoUinw01pwyomEO3bHnG4P32xzV7u1j1FSzjNg/high.mp4"
+  ></video>
+</media-theme>
+```
+
+### 模板变量
+
+通过 HTML 属性传入变量，在模板中使用 `{{variableName}}` 引用。支持 `??` 提供默认值。
+
+```html
+<template id="vars-theme">
+  <media-controller>
+    <slot name="media" slot="media"></slot>
+    <media-text-display slot="top-chrome">
+      {{videotitle ?? 'Unknown video title'}}
+    </media-text-display>
+    <media-text-display slot="top-chrome">
+      {{username ?? 'Unknown username'}}
+    </media-text-display>
+  </media-controller>
+</template>
+
+<media-theme template="vars-theme" username="bobbytables">
+  <video
+    slot="media"
+    src="video.mp4"
+  ></video>
+</media-theme>
+```
+
+**注意：** 避免使用原生 HTML 属性名作为变量（如 `title`、`style`），用 `videotitle` 替代。
+
+**带连字符的属性名会转为 camelCase：** `song-title` → `{{songTitle}}`
+
+### 特殊变量（自动可用）
+
+| 变量名 | 说明 |
+|--------|------|
+| `streamtype` | 流类型：`"on-demand"` 或 `"live"` |
+| `targetlivewindow` | 直播回看窗口时长 |
+| `audio` | 是否为音频模式 |
+| `breakpointsm` | 是否达到 sm 断点 |
+| `breakpointmd` | 是否达到 md 断点 |
+| `breakpointlg` | 是否达到 lg 断点 |
+| `breakpointxl` | 是否达到 xl 断点 |
+
+断点变量是叠加的：达到 md 时，sm 和 md 都为 true。
+
+### Partials（模板片段）
+
+通过 `<template partial="Name">` 定义可复用片段，用 `{{>Name}}` 引用。
+
+```html
+<template partial="PlayButton">
+  <media-play-button></media-play-button>
+</template>
+
+<!-- 使用片段 -->
+<template id="my-theme">
+  <media-controller>
+    <slot name="media" slot="media"></slot>
+    <media-control-bar>
+      {{>PlayButton}}
+    </media-control-bar>
+  </media-controller>
+</template>
+```
+
+### Conditionals（条件渲染）
+
+通过 `<template if="condition">` 实现条件渲染。支持等值比较和空值检查。
+
+```html
+<!-- 等值检查 -->
+<template if="streamtype == 'on-demand'">
+  <media-text-display>{{title}}</media-text-display>
+</template>
+
+<!-- 空值检查（有值时渲染） -->
+<template if="audio">
+  <!-- 音频模式专用布局 -->
+</template>
+
+<!-- 否定检查 -->
+<template if="audio == null">
+  <!-- 视频模式布局 -->
+</template>
+```
+
+### 响应式主题示例
+
+结合条件、断点和变量，创建一个主题同时支持音频/视频、不同尺寸：
+
+```html
+<template id="multi-theme">
+  <style>
+    .spacer {
+      flex-grow: 1;
+      background-color: var(--media-control-background, rgba(20, 20, 30, 0.7));
+    }
+  </style>
+  <media-controller breakpoints="sm:384 md:576" audio="{{audio}}">
+    <slot name="media" slot="media"></slot>
+
+    <!-- 音频布局 -->
+    <template if="audio">
+      <template if="streamtype == 'on-demand'">
+        <media-control-bar>
+          <media-play-button></media-play-button>
+          <media-time-display showduration></media-time-display>
+          <media-time-range></media-time-range>
+          <media-playback-rate-button></media-playback-rate-button>
+          <media-mute-button></media-mute-button>
+          <media-volume-range></media-volume-range>
+        </media-control-bar>
+      </template>
+    </template>
+
+    <!-- 视频布局 -->
+    <template if="audio == null">
+      <template if="streamtype == 'on-demand'">
+        <!-- 小屏：紧凑布局 -->
+        <template if="!breakpointsm">
+          <media-control-bar>
+            <media-play-button></media-play-button>
+            <media-mute-button></media-mute-button>
+            <div class="spacer"></div>
+            <media-time-display></media-time-display>
+            <media-playback-rate-button></media-playback-rate-button>
+            <media-fullscreen-button></media-fullscreen-button>
+          </media-control-bar>
+        </template>
+        <!-- 中屏：居中按钮 + 底部控件 -->
+        <template if="breakpointsm">
+          <template if="!breakpointmd">
+            <div slot="centered-chrome">
+              <media-play-button></media-play-button>
+            </div>
+            <media-control-bar>
+              <media-mute-button></media-mute-button>
+              <media-time-display></media-time-display>
+              <media-time-range></media-time-range>
+              <media-duration-display></media-duration-display>
+              <media-playback-rate-button></media-playback-rate-button>
+              <media-fullscreen-button></media-fullscreen-button>
+            </media-control-bar>
+          </template>
+        </template>
+        <!-- 大屏：完整控件 -->
+        <template if="breakpointmd">
+          <media-control-bar>
+            <media-play-button></media-play-button>
+            <media-mute-button></media-mute-button>
+            <media-volume-range></media-volume-range>
+            <media-time-display></media-time-display>
+            <media-time-range></media-time-range>
+            <media-duration-display></media-duration-display>
+            <media-playback-rate-button></media-playback-rate-button>
+            <media-fullscreen-button></media-fullscreen-button>
+          </media-control-bar>
+        </template>
+      </template>
+    </template>
+  </media-controller>
+</template>
+```
+
+**使用音频模式：**
+```html
+<media-theme template="multi-theme" audio mediatitle="My audio title">
+  <audio slot="media" src="audio.mp3"></audio>
+</media-theme>
+```
+
+**使用视频模式：**
+```html
+<media-theme template="multi-theme" mediatitle="My video title">
+  <video slot="media" src="video.mp4"></video>
+</media-theme>
+```
+
+### 自定义 Slot
+
+允许主题用户插入自定义 HTML 到指定区域：
+
+```html
+<template id="my-slots-theme">
+  <media-controller>
+    <slot name="media" slot="media"></slot>
+    <slot name="cta" slot="centered-chrome"></slot>
+  </media-controller>
+</template>
+
+<media-theme template="my-slots-theme">
+  <video slot="media" src="video.mp4"></video>
+  <a slot="cta" href="/buy" class="button">Buy my course!</a>
+</media-theme>
+```
+
+> 自定义 slot 中的元素存在于 light DOM，可使用父页面样式。
+
+### 通过 NPM 分享主题
+
+```js
+// media-theme-tiny.js
+import { MediaThemeElement } from 'media-chrome/dist/media-theme-element.js';
+
+const template = document.createElement('template');
+template.innerHTML = `
+  <media-controller>
+    <slot name="media" slot="media"></slot>
+    <media-control-bar>
+      <media-play-button></media-play-button>
+    </media-control-bar>
+  </media-controller>
+`;
+
+class MediaThemeTiny extends MediaThemeElement {
+  static template = template;
+}
+
+if (!globalThis.customElements.get('media-theme-tiny')) {
+  globalThis.customElements.define('media-theme-tiny', MediaThemeTiny);
+}
+
+export default MediaThemeTiny;
+```
+
+```html
+<script type="module" src="./media-theme-tiny.js"></script>
+
+<media-theme-tiny>
+  <video slot="media" src="video.mp4"></video>
+</media-theme-tiny>
+```
 
 ---
 

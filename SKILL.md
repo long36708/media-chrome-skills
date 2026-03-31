@@ -181,7 +181,12 @@ npm install media-chrome/react
 - `<media-audio-track-menu>` - 音轨选择
 - `<media-playback-rate-menu>` - 播放速率选择
 
-**完整组件清单参考：** `references/components-catalog.md`
+**详细组件文档：**
+- `references/components/media-controller.md` - 核心控制器
+- `references/components/buttons.md` - 按钮组件
+- `references/components/ranges.md` - 滑块组件
+- `references/components/displays.md` - 显示组件
+- `references/components/menus.md` - 菜单组件
 
 ---
 
@@ -546,13 +551,22 @@ function CustomPlayButton() {
 
 | 文档 | 说明 |
 |------|------|
-| `components-catalog.md` | 完整组件清单和 API |
+| `components-catalog.md` | 完整组件清单、API、图标 Slot、React 命名映射 |
 | `css-variables.md` | 所有 CSS 变量列表 |
+| `styling.md` | 自定义图标、条件样式、::part()、调色板 |
+| `themes.md` | CSS 变量主题 + `<media-theme>` 模板系统（变量/条件/片段/响应式/自定义 Slot/NPM 分发） |
+| `responsive-design.md` | 断点系统、Container Queries、响应式布局 |
 | `supported-media-elements.md` | 支持的媒体源详解 |
 | `best-practices.md` | 详细最佳实践 |
 | `troubleshooting.md` | 完整踩坑指南 |
 | `media-events.md` | 所有事件类型 |
-| `media-store.md` | MediaStore 使用详解 |
+| `media-store.md` | React MediaStore Hooks（MediaProvider、useMediaRef/Selector/Dispatch 等） |
+| `stream-type.md` | 流类型（live/on-demand）、UI 适配、DVR |
+| `prevent-layout-shift.md` | CLS 防止（aspect-ratio、预加载策略） |
+| `slots-positioning.md` | Slots 定位和控件布局 |
+| `keyboard-shortcuts.md` | 键盘快捷键 |
+| `internationalization.md` | 国际化 |
+| `architecture.md` | 架构设计 |
 
 ---
 
@@ -567,10 +581,28 @@ function CustomPlayButton() {
 │  └─ 查看"核心组件详解" + references/components-catalog.md
 │
 ├─ 需要定制样式？
-│  └─ 查看"样式定制" + references/css-variables.md
+│  └─ 查看"样式定制" + references/css-variables.md + references/styling.md
+│
+├─ 需要自定义图标？
+│  └─ 查看 references/styling.md（自定义图标章节）
 │
 ├─ 需要接入第三方媒体？
 │  └─ 查看"多源媒体支持" + references/supported-media-elements.md
+│
+├─ 需要创建可分享的主题？
+│  └─ 查看 references/themes.md（<media-theme> 模板主题）
+│
+├─ 需要响应式布局？
+│  └─ 查看 references/responsive-design.md
+│
+├─ React 项目？
+│  └─ 查看 references/media-store.md
+│
+├─ 直播流场景？
+│  └─ 查看 references/stream-type.md
+│
+├─ 遇到布局跳动问题？
+│  └─ 查看 references/prevent-layout-shift.md
 │
 ├─ 遇到问题？
 │  └─ 查看"常见问题与踩坑" + references/troubleshooting.md

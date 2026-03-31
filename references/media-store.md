@@ -1,524 +1,454 @@
 # MediaStore 使用详解
 
-## 什么是 MediaStore
+## 概述
 
-MediaStore 是 Media Chrome 的状态管理系统，提供响应式的媒体状态管理。主要用于 React 等现代框架中，通过 hooks 访问和控制媒体状态。
+MediaStore 是 Media Chrome 的底层状态管理系统，管理所有媒体状态和状态变更请求。React 项目可通过 `media-chrome/react/media-store` 导入 Context Provider 和 Hooks 直接集成。
 
----
-
-## React 集成
-
-### 安装
-
-```bash
-npm install media-chrome
-```
-
-### 基础使用
-
-```jsx
-import { 
-  MediaController, 
-  MediaPlayButton,
-  MediaMuteButton,
-  useMediaState 
-} from 'media-chrome/react';
-
-function VideoPlayer() {
-  return (
-    <MediaController>
-      <video slot="media" src="video.mp4" />
-      <MediaPlayButton />
-      <MediaMuteButton />
-    </MediaController>
-  );
-}
-```
+**两种 React 集成方式：**
+1. **组件包装器** (`media-chrome/react`)：使用预包装的 React 组件，如 `<MediaController>`、`<MediaPlayButton>`
+2. **MediaStore Hooks** (`media-chrome/react/media-store`)：完全自定义 UI，使用 `<MediaProvider>` + Hooks
 
 ---
 
-## useMediaState Hook
-
-### 用法
-
-```jsx
-import { useMediaState } from 'media-chrome/react';
-
-function CustomPlayButton() {
-  const paused = useMediaState('paused');
-  
-  return (
-    <button>
-      {paused ? 'Play' : 'Pause'}
-    </button>
-  );
-}
-```
-
-### 支持的状态
-
-| 状态名 | 返回类型 | 说明 |
-|--------|---------|------|
-| `paused` | boolean | 是否暂停 |
-| `muted` | boolean | 是否静音 |
-| `volume` | number | 音量值（0-1） |
-| `time` | number | 当前时间（秒） |
-| `duration` | number | 总时长（秒） |
-| `buffered` | TimeRanges | 缓冲范围 |
-| `playbackRate` | number | 播放速率 |
-| `fullscreen` | boolean | 是否全屏 |
-| `pip` | boolean | 是否画中画 |
-| `loading` | boolean | 是否加载中 |
-| `ended` | boolean | 是否播放结束 |
-| `error` | MediaError | 错误信息 |
-
-### 完整示例
-
-```jsx
-import { useMediaState } from 'media-chrome/react';
-
-function MediaPlayerInfo() {
-  const paused = useMediaState('paused');
-  const time = useMediaState('time');
-  const duration = useMediaState('duration');
-  const volume = useMediaState('volume');
-  const muted = useMediaState('muted');
-  const loading = useMediaState('loading');
-  
-  const progress = duration > 0 ? (time / duration) * 100 : 0;
-  
-  return (
-    <div className="player-info">
-      <p>Status: {paused ? 'Paused' : 'Playing'}</p>
-      <p>Time: {formatTime(time)} / {formatTime(duration)}</p>
-      <p>Progress: {progress.toFixed(1)}%</p>
-      <p>Volume: {muted ? 'Muted' : `${(volume * 100).toFixed(0)}%`}</p>
-      {loading && <p>Loading...</p>}
-    </div>
-  );
-}
-
-function formatTime(seconds) {
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${mins}:${secs.toString().padStart(2, '0')}`;
-}
-```
-
----
-
-## useMediaDispatch Hook
-
-### 用法
-
-```jsx
-import { useMediaDispatch } from 'media-chrome/react';
-
-function CustomControls() {
-  const dispatch = useMediaDispatch();
-  
-  const handlePlay = () => {
-    dispatch({ type: 'play' });
-  };
-  
-  const handlePause = () => {
-    dispatch({ type: 'pause' });
-  };
-  
-  const handleSeek = (time) => {
-    dispatch({ type: 'seek', detail: { time } });
-  };
-  
-  const handleVolume = (volume) => {
-    dispatch({ type: 'volume', detail: { volume } });
-  };
-  
-  return (
-    <div>
-      <button onClick={handlePlay}>Play</button>
-      <button onClick={handlePause}>Pause</button>
-      <button onClick={() => handleSeek(30)}>Seek to 30s</button>
-      <button onClick={() => handleVolume(0.5)}>Volume 50%</button>
-    </div>
-  );
-}
-```
-
-### 支持的动作类型
-
-| 动作类型 | detail | 说明 |
-|---------|--------|------|
-| `play` | - | 播放 |
-| `pause` | - | 暂停 |
-| `mute` | - | 静音 |
-| `unmute` | - | 取消静音 |
-| `volume` | `{ volume }` | 设置音量（0-1） |
-| `seek` | `{ time }` | 跳转到指定时间（秒） |
-| `playbackrate` | `{ playbackRate }` | 设置播放速率 |
-| `fullscreen` | - | 进入全屏 |
-| `exitfullscreen` | - | 退出全屏 |
-| `pip` | - | 进入画中画 |
-| `exitpip` | - | 退出画中画 |
-
----
-
-## useMediaSelector Hook
-
-### 用法
-
-使用选择器函数自定义状态派生。
-
-```jsx
-import { useMediaSelector } from 'media-chrome/react';
-
-function ProgressBar() {
-  const progress = useMediaSelector((state) => {
-    const { time, duration } = state;
-    return duration > 0 ? (time / duration) * 100 : 0;
-  });
-  
-  return (
-    <div className="progress-bar">
-      <div style={{ width: `${progress}%` }} />
-    </div>
-  );
-}
-```
-
-### 状态对象
-
-```javascript
-{
-  paused: boolean,
-  muted: boolean,
-  volume: number,
-  time: number,
-  duration: number,
-  buffered: TimeRanges,
-  playbackRate: number,
-  fullscreen: boolean,
-  pip: boolean,
-  loading: boolean,
-  ended: boolean,
-  error: MediaError | null
-}
-```
-
----
-
-## 完整播放器示例
+## 方式一：React 包装组件
 
 ```jsx
 import {
   MediaController,
-  useMediaState,
-  useMediaDispatch
+  MediaControlBar,
+  MediaPlayButton,
+  MediaSeekBackwardButton,
+  MediaSeekForwardButton,
+  MediaMuteButton,
+  MediaVolumeRange,
+  MediaTimeRange,
+  MediaTimeDisplay,
 } from 'media-chrome/react';
 
-function CustomVideoPlayer({ src }) {
+const SimplePlayer = () => {
   return (
     <MediaController>
-      <video slot="media" src={src} />
-      <PlayerUI />
+      <video
+        slot="media"
+        src="video.mp4"
+        preload="auto"
+        muted
+        crossOrigin=""
+      />
+      <MediaControlBar>
+        <MediaPlayButton />
+        <MediaSeekBackwardButton />
+        <MediaSeekForwardButton />
+        <MediaTimeRange />
+        <MediaTimeDisplay showDuration />
+        <MediaMuteButton />
+        <MediaVolumeRange />
+      </MediaControlBar>
     </MediaController>
   );
-}
+};
+```
 
-function PlayerUI() {
-  const paused = useMediaState('paused');
-  const time = useMediaState('time');
-  const duration = useMediaState('duration');
-  const volume = useMediaState('volume');
-  const muted = useMediaState('muted');
-  const loading = useMediaState('loading');
-  
-  const dispatch = useMediaDispatch();
-  
-  const handlePlayPause = () => {
-    dispatch({ type: paused ? 'play' : 'pause' });
-  };
-  
-  const handleSeek = (e) => {
-    const time = parseFloat(e.target.value);
-    dispatch({ type: 'seek', detail: { time } });
-  };
-  
-  const handleVolume = (e) => {
-    const volume = parseFloat(e.target.value);
-    dispatch({ type: 'volume', detail: { volume } });
-  };
-  
-  const handleMute = () => {
-    dispatch({ type: muted ? 'unmute' : 'mute' });
-  };
-  
+**命名规则：**
+- 组件名使用 PascalCase：`<media-play-button>` → `<MediaPlayButton>`
+- 属性名使用 camelCase：`seekoffset` → `seekOffset`，`showduration` → `showDuration`
+
+---
+
+## 方式二：MediaStore Hooks（完全自定义 UI）
+
+### 导入
+
+```tsx
+import {
+  MediaProvider,
+  useMediaDispatch,
+  useMediaSelector,
+  useMediaRef,
+  useMediaFullscreenRef,
+  MediaActionTypes,
+} from 'media-chrome/react/media-store';
+```
+
+### `<MediaProvider>`
+
+Context Provider，包裹所有需要访问媒体状态的组件。
+
+```tsx
+<MediaProvider>
+  {/* 子组件可以：读取状态、发送请求、作为媒体源 */}
+</MediaProvider>
+```
+
+> 注意：与 Redux 的 Provider 不同，`<MediaProvider>` 应放在播放器组件内部或附近，而非全局。
+
+### `useMediaRef()`
+
+将媒体元素"连线"到 MediaStore，使其状态可被 `useMediaSelector()` 读取。
+
+```tsx
+const Video = () => {
+  const mediaRef = useMediaRef();
   return (
-    <div className="player-controls">
-      {loading && <div className="loading">Loading...</div>}
-      
-      <button onClick={handlePlayPause}>
-        {paused ? '▶ Play' : '⏸ Pause'}
+    <video
+      ref={mediaRef}
+      style={{ width: '100vw' }}
+      src="video.mp4"
+      preload="auto"
+      muted
+      crossOrigin=""
+    />
+  );
+};
+
+// 也支持自定义媒体元素
+import '@mux/mux-video';
+
+const MuxVideo = () => {
+  const mediaRef = useMediaRef();
+  return (
+    <mux-video
+      ref={mediaRef}
+      playback-id="DS00Spx1CV902MCtPj5WknGlR102V5HFkDe"
+      metadata-video-title="Video Title"
+    />
+  );
+};
+```
+
+### `useMediaFullscreenRef()`
+
+全屏根元素引用。确保自定义控件在全屏时仍然可见。
+
+```tsx
+const PlayerContainer = ({ children }) => {
+  const mediaFullscreenRef = useMediaFullscreenRef();
+  return <div ref={mediaFullscreenRef}>{children}</div>;
+};
+
+// 使用
+<MediaProvider>
+  <PlayerContainer>
+    <Video />
+    <CustomControls />
+  </PlayerContainer>
+</MediaProvider>
+```
+
+### `useMediaSelector()`
+
+读取 MediaStore 中的状态。传入选择器函数获取所需状态。
+
+```tsx
+const PlayButton = () => {
+  const mediaPaused = useMediaSelector(state => state.mediaPaused);
+  const mediaVolume = useMediaSelector(state => state.mediaVolume);
+
+  return <button>{mediaPaused ? 'Play' : 'Pause'} (vol: {mediaVolume})</button>;
+};
+```
+
+### MediaState 属性完整列表
+
+| Name | Type | Description |
+|------|------|-------------|
+| `mediaPaused` | `boolean` | 是否暂停 |
+| `mediaHasPlayed` | `boolean` | 是否曾经播放过 |
+| `mediaLoading` | `boolean` | 是否正在加载 |
+| `mediaEnded` | `boolean` | 是否播放结束 |
+| `mediaPlaybackRate` | `number` | 播放速率（0-3） |
+| `mediaCurrentTime` | `number` | 当前播放时间（秒） |
+| `mediaDuration` | `number` | 总时长（秒），直播流为 `Infinity` |
+| `mediaSeekable` | `[number, number]` | 可跳转的最早/最晚时间 |
+| `mediaBuffered` | `[number, number][]` | 已缓冲的时间范围 |
+| `mediaMuted` | `boolean` | 是否静音 |
+| `mediaVolume` | `number` | 音量（0-1） |
+| `mediaVolumeLevel` | `string` | 音量级别：`"high"`, `"medium"`, `"low"`, `"off"` |
+| `mediaIsFullscreen` | `boolean` | 是否全屏 |
+| `mediaIsPip` | `boolean` | 是否画中画 |
+| `mediaSubtitlesList` | `TextTrackLike[]` | 可用字幕列表 |
+| `mediaSubtitlesShowing` | `TextTrackLike[]` | 当前显示的字幕 |
+| `mediaChaptersCues` | `CueLike[]` | 章节列表 |
+| `mediaPreviewTime` | `number` | 预览时间（悬停时间轴时） |
+| `mediaPreviewImage` | `string` | 预览缩略图 URL |
+| `mediaPreviewCoords` | `[number, number, number, number]` | 缩略图坐标 `[x, y, width, height]` |
+| `mediaPreviewChapter` | `string` | 预览章节文本 |
+| `mediaStreamType` | `string` | 流类型：`"live"`, `"on-demand"`, `"unknown"` |
+| `mediaTargetLiveWindow` | `number` | 直播回看窗口（秒），`Infinity` 表示无限回看 |
+| `mediaTimeIsLive` | `boolean` | 是否正在播放直播位置 |
+| `mediaRenditionList` | `Rendition[]` | 可用画质列表（需自定义媒体元素） |
+| `mediaRenditionSelected` | `string \| undefined` | 当前选中的画质 ID |
+| `mediaAudioTrackList` | `AudioTrack[]` | 可用音轨列表（需自定义媒体元素） |
+| `mediaAudioTrackEnabled` | `string` | 当前启用的音轨 ID |
+| `mediaIsCasting` | `boolean` | 是否正在 Chromecast 投屏 |
+| `mediaIsAirplaying` | `boolean` | 是否正在 AirPlay 投屏 |
+| `mediaVolumeUnavailable` | `string \| undefined` | 音量不可用原因 |
+| `mediaFullscreenUnavailable` | `string \| undefined` | 全屏不可用原因 |
+| `mediaPipUnavailable` | `string \| undefined` | 画中画不可用原因 |
+| `mediaRenditionUnavailable` | `string \| undefined` | 画质切换不可用原因 |
+| `mediaAudioTrackUnavailable` | `string \| undefined` | 音轨切换不可用原因 |
+| `mediaCastUnavailable` | `string \| undefined` | Chromecast 不可用原因 |
+| `mediaAirplayUnavailable` | `string \| undefined` | AirPlay 不可用原因 |
+
+### Availability States
+
+不可用状态为 `undefined` 时表示功能可用。
+
+| Key | Value | Description |
+|-----|-------|-------------|
+| `UNAVAILABLE` | `"unavailable"` | 当前不可用，但可能稍后可用 |
+| `UNSUPPORTED` | `"unsupported"` | 当前环境下永远不可用 |
+
+```tsx
+const airplayAvailable = useMediaSelector(state => !state.mediaAirplayUnavailable);
+```
+
+### VolumeLevels
+
+`mediaVolumeLevel` 的可选值：
+
+| Key | Value | Condition |
+|-----|-------|-----------|
+| `HIGH` | `"high"` | 未静音，音量 >= 75% |
+| `MEDIUM` | `"medium"` | 未静音，50% <= 音量 < 75% |
+| `LOW` | `"low"` | 未静音，0% < 音量 < 50% |
+| `OFF` | `"off"` | 静音或音量为 0 |
+
+### StreamTypes
+
+| Key | Value | Description |
+|-----|-------|-------------|
+| `LIVE` | `"live"` | 直播流 |
+| `ON_DEMAND` | `"on-demand"` | 点播内容 |
+| `UNKNOWN` | `"unknown"` | 尚未加载足够信息判断 |
+
+### Rendition 对象
+
+```ts
+type Rendition = {
+  src?: string;
+  id?: string;
+  width?: number;
+  height?: number;
+  bitrate?: number;
+  frameRate?: number;
+  codec?: string;
+  readonly selected: boolean;
+};
+```
+
+### AudioTrack 对象
+
+```ts
+type AudioTrack = {
+  id?: string;
+  kind?: string;
+  label: string;
+  language: string;
+  enabled: boolean;
+};
+```
+
+### `useMediaDispatch()`
+
+发送状态变更请求到 MediaStore。
+
+```tsx
+const dispatch = useMediaDispatch();
+
+// 播放/暂停
+const handleToggle = () => {
+  dispatch({ type: MediaActionTypes.MEDIA_PLAY_REQUEST });
+  // 或
+  dispatch({ type: MediaActionTypes.MEDIA_PAUSE_REQUEST });
+};
+
+// 跳转
+dispatch({ type: MediaActionTypes.MEDIA_SEEK_REQUEST, detail: 30 });
+
+// 音量
+dispatch({ type: MediaActionTypes.MEDIA_VOLUME_REQUEST, detail: 0.5 });
+
+// 字幕
+dispatch({ type: MediaActionTypes.MEDIA_TOGGLE_SUBTITLES_REQUEST });
+```
+
+### MediaActionTypes 完整列表
+
+| Key | type | detail | Description |
+|-----|------|--------|-------------|
+| `MEDIA_PLAY_REQUEST` | `'mediaplayrequest'` | - | 请求播放 |
+| `MEDIA_PAUSE_REQUEST` | `'mediapauserequest'` | - | 请求暂停 |
+| `MEDIA_MUTE_REQUEST` | `'mediamuterequest'` | - | 请求静音 |
+| `MEDIA_UNMUTE_REQUEST` | `'mediaunmuterequest'` | - | 请求取消静音 |
+| `MEDIA_VOLUME_REQUEST` | `'mediavolumerequest'` | `number` (0-1) | 请求设置音量 |
+| `MEDIA_SEEK_REQUEST` | `'mediaseekrequest'` | `number` | 请求跳转（秒） |
+| `MEDIA_SEEK_TO_LIVE_REQUEST` | `'mediaseektoliverequest'` | - | 请求跳转到直播位置 |
+| `MEDIA_PLAYBACK_RATE_REQUEST` | `'mediaplaybackraterequest'` | `number` | 请求设置播放速率 |
+| `MEDIA_ENTER_FULLSCREEN_REQUEST` | `'mediaenterfullscreenrequest'` | - | 请求进入全屏 |
+| `MEDIA_EXIT_FULLSCREEN_REQUEST` | `'mediaexitfullscreenrequest'` | - | 请求退出全屏 |
+| `MEDIA_ENTER_PIP_REQUEST` | `'mediaenterpiprequest'` | - | 请求进入画中画 |
+| `MEDIA_EXIT_PIP_REQUEST` | `'mediaexitpiprequest'` | - | 请求退出画中画 |
+| `MEDIA_SHOW_SUBTITLES_REQUEST` | `'mediashowsubtitlesrequest'` | `TextTrackLike \| TextTrackLike[]` | 请求显示字幕 |
+| `MEDIA_DISABLE_SUBTITLES_REQUEST` | `'mediadisablesubtitlesrequest'` | `TextTrackLike \| TextTrackLike[]` | 请求禁用字幕 |
+| `MEDIA_TOGGLE_SUBTITLES_REQUEST` | `'mediatogglesubtitlesrequest'` | `boolean?` | 请求切换字幕 |
+| `MEDIA_PREVIEW_REQUEST` | `'mediapreviewrequest'` | `number` | 请求预览指定时间 |
+| `MEDIA_AIRPLAY_REQUEST` | `'mediaairplayrequest'` | - | 请求 AirPlay |
+| `MEDIA_ENTER_CAST_REQUEST` | `'mediaentercastrequest'` | - | 请求开始 Chromecast |
+| `MEDIA_EXIT_CAST_REQUEST` | `'mediaexitcastrequest'` | - | 请求结束 Chromecast |
+| `MEDIA_RENDITION_REQUEST` | `'mediarenditionrequest'` | `string` (id) | 请求切换画质 |
+| `MEDIA_AUDIO_TRACK_REQUEST` | `'mediaaudiotrackrequest'` | `string` (id) | 请求切换音轨 |
+
+---
+
+## 完整自定义播放器示例
+
+```tsx
+import {
+  MediaProvider,
+  useMediaDispatch,
+  useMediaSelector,
+  useMediaRef,
+  useMediaFullscreenRef,
+  MediaActionTypes,
+} from 'media-chrome/react/media-store';
+
+const Video = () => {
+  const mediaRef = useMediaRef();
+  return (
+    <video
+      ref={mediaRef}
+      style={{ width: '100%' }}
+      src="video.mp4"
+      preload="auto"
+      muted
+      crossOrigin=""
+    />
+  );
+};
+
+const PlayerContainer = ({ children }) => {
+  const mediaFullscreenRef = useMediaFullscreenRef();
+  return <div ref={mediaFullscreenRef}>{children}</div>;
+};
+
+const PlayButton = () => {
+  const dispatch = useMediaDispatch();
+  const mediaPaused = useMediaSelector(state => state.mediaPaused);
+  return (
+    <button onClick={() => {
+      const type = mediaPaused
+        ? MediaActionTypes.MEDIA_PLAY_REQUEST
+        : MediaActionTypes.MEDIA_PAUSE_REQUEST;
+      dispatch({ type });
+    }}>
+      {mediaPaused ? 'Play' : 'Pause'}
+    </button>
+  );
+};
+
+const FullscreenButton = () => {
+  const dispatch = useMediaDispatch();
+  const mediaIsFullscreen = useMediaSelector(state => state.mediaIsFullscreen);
+  return (
+    <button onClick={() => {
+      const type = mediaIsFullscreen
+        ? MediaActionTypes.MEDIA_EXIT_FULLSCREEN_REQUEST
+        : MediaActionTypes.MEDIA_ENTER_FULLSCREEN_REQUEST;
+      dispatch({ type });
+    }}>
+      {mediaIsFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+    </button>
+  );
+};
+
+const VolumeControl = () => {
+  const dispatch = useMediaDispatch();
+  const mediaMuted = useMediaSelector(state => state.mediaMuted);
+  const mediaVolume = useMediaSelector(state => state.mediaVolume);
+  return (
+    <div>
+      <button onClick={() => {
+        dispatch({
+          type: mediaMuted
+            ? MediaActionTypes.MEDIA_UNMUTE_REQUEST
+            : MediaActionTypes.MEDIA_MUTE_REQUEST
+        });
+      }}>
+        {mediaMuted ? 'Unmute' : 'Mute'}
       </button>
-      
-      <div className="time">
-        {formatTime(time)} / {formatTime(duration)}
-      </div>
-      
-      <input
-        type="range"
-        min="0"
-        max={duration || 0}
-        value={time}
-        onChange={handleSeek}
-        className="time-slider"
-      />
-      
-      <button onClick={handleMute}>
-        {muted ? '🔇' : volume > 0.5 ? '🔊' : '🔉'}
-      </button>
-      
       <input
         type="range"
         min="0"
         max="1"
-        step="0.1"
-        value={muted ? 0 : volume}
-        onChange={handleVolume}
-        className="volume-slider"
+        step="0.05"
+        value={mediaMuted ? 0 : mediaVolume}
+        onChange={(e) => dispatch({
+          type: MediaActionTypes.MEDIA_VOLUME_REQUEST,
+          detail: parseFloat(e.target.value)
+        })}
       />
     </div>
   );
-}
+};
 
-function formatTime(seconds) {
-  if (isNaN(seconds)) return '0:00';
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return `${mins}:${secs.toString().padStart(2, '0')}`;
-}
-```
-
----
-
-## 高级用法
-
-### 自定义 Hook
-
-```jsx
-import { useMediaState, useMediaDispatch } from 'media-chrome/react';
-
-// 创建自定义 hook
-function useMediaPlayer() {
-  const paused = useMediaState('paused');
-  const time = useMediaState('time');
-  const duration = useMediaState('duration');
-  const volume = useMediaState('volume');
-  const muted = useMediaState('muted');
-  const loading = useMediaState('loading');
-  const ended = useMediaState('ended');
-  
-  const dispatch = useMediaDispatch();
-  
-  const play = () => dispatch({ type: 'play' });
-  const pause = () => dispatch({ type: 'pause' });
-  const seek = (time) => dispatch({ type: 'seek', detail: { time } });
-  const setVolume = (volume) => dispatch({ type: 'volume', detail: { volume } });
-  const mute = () => dispatch({ type: 'mute' });
-  const unmute = () => dispatch({ type: 'unmute' });
-  const toggle = () => dispatch({ type: paused ? 'play' : 'pause' });
-  
-  const progress = duration > 0 ? (time / duration) * 100 : 0;
-  
-  return {
-    // 状态
-    paused,
-    time,
-    duration,
-    volume,
-    muted,
-    loading,
-    ended,
-    progress,
-    
-    // 动作
-    play,
-    pause,
-    toggle,
-    seek,
-    setVolume,
-    mute,
-    unmute,
-  };
-}
-
-// 使用自定义 hook
-function MyPlayer() {
-  const player = useMediaPlayer();
-  
+const Player = () => {
   return (
-    <div>
-      <button onClick={player.toggle}>
-        {player.paused ? 'Play' : 'Pause'}
-      </button>
-      <div>Progress: {player.progress.toFixed(1)}%</div>
-    </div>
+    <MediaProvider>
+      <PlayerContainer>
+        <Video />
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <PlayButton />
+          <VolumeControl />
+          <FullscreenButton />
+        </div>
+      </PlayerContainer>
+    </MediaProvider>
   );
-}
-```
+};
 
-### 多个播放器协调
-
-```jsx
-import { createContext, useContext } from 'react';
-import { useMediaState, useMediaDispatch } from 'media-chrome/react';
-
-const PlayerContext = createContext();
-
-function PlayerProvider({ children }) {
-  const currentPlaying = useMediaState('paused');
-  
-  // 当一个播放器播放时，暂停其他播放器
-  const handlePlay = () => {
-    // 实现播放器协调逻辑
-  };
-  
-  return (
-    <PlayerContext.Provider value={{ handlePlay }}>
-      {children}
-    </PlayerContext.Provider>
-  );
-}
-```
-
----
-
-## TypeScript 支持
-
-Media Chrome 提供完整的 TypeScript 类型定义。
-
-```typescript
-import { 
-  MediaController, 
-  useMediaState, 
-  useMediaDispatch,
-  MediaState,
-  MediaAction 
-} from 'media-chrome/react';
-
-// 状态类型
-interface PlayerState {
-  paused: boolean;
-  time: number;
-  duration: number;
-  volume: number;
-  muted: boolean;
-  loading: boolean;
-}
-
-// 使用类型
-function TypedPlayer() {
-  const paused: boolean = useMediaState('paused');
-  const time: number = useMediaState('time');
-  const dispatch = useMediaDispatch();
-  
-  const handlePlay = () => {
-    dispatch({ type: 'play' } as MediaAction);
-  };
-  
-  return <button onClick={handlePlay}>Play</button>;
-}
+export default Player;
 ```
 
 ---
 
 ## 性能优化
 
-### 1. 避免不必要的重新渲染
+### 只选择需要的状态
 
-```jsx
-import { useMemo } from 'react';
-import { useMediaSelector } from 'media-chrome/react';
+```tsx
+// 好：只订阅 paused 状态
+const paused = useMediaSelector(state => state.mediaPaused);
 
-// ❌ 错误：监听所有状态变化
-function PlayerInfo() {
-  const paused = useMediaState('paused');
-  const time = useMediaState('time'); // 高频变化
-  const duration = useMediaState('duration');
-  
-  return <div>{paused ? 'Paused' : 'Playing'}</div>;
-}
-
-// ✅ 正确：只监听需要的状态
-function PlayerInfo() {
-  const paused = useMediaState('paused');
-  return <div>{paused ? 'Paused' : 'Playing'}</div>;
-}
+// 避免：在不需要高频更新状态时订阅
+// const time = useMediaSelector(state => state.mediaCurrentTime);
 ```
 
-### 2. 使用选择器优化
+### 分离高频更新组件
 
-```jsx
-// ✅ 使用选择器只派生需要的状态
-const progress = useMediaSelector((state) => {
-  const { time, duration } = state;
-  return duration > 0 ? (time / duration) * 100 : 0;
-});
-```
-
-### 3. 拆分组件
-
-```jsx
-// ✅ 将高频更新的状态隔离到单独组件
-function TimeDisplay() {
-  const time = useMediaState('time');
-  return <span>{formatTime(time)}</span>;
-}
-
-function PlayButton() {
-  const paused = useMediaState('paused');
-  const dispatch = useMediaDispatch();
-  
-  return (
-    <button onClick={() => dispatch({ type: paused ? 'play' : 'pause' })}>
-      {paused ? 'Play' : 'Pause'}
-    </button>
-  );
-}
-
-// 父组件不会因为时间更新而重新渲染
-function PlayerControls() {
-  return (
-    <div>
-      <PlayButton />
-      <TimeDisplay />
-    </div>
-  );
-}
+```tsx
+// 将时间显示单独隔离，避免其他控件频繁重渲染
+const TimeDisplay = () => {
+  const time = useMediaSelector(state => state.mediaCurrentTime);
+  const duration = useMediaSelector(state => state.mediaDuration);
+  return <span>{formatTime(time)} / {formatTime(duration)}</span>;
+};
 ```
 
 ---
 
 ## 注意事项
 
-1. **必须在 MediaController 内使用**：hooks 只能在 `MediaController` 组件的子组件中使用
-2. **状态更新是异步的**：状态更新后不会立即反映，需要等待下一次渲染
-3. **避免在 hooks 中执行副作用**：使用 `useEffect` 处理副作用
+1. `<MediaProvider>` 应放在播放器组件内部，而非全局
+2. `useMediaRef()` 必须用于需要连线到 MediaStore 的媒体元素
+3. 画质列表、音轨列表等扩展状态需要自定义媒体元素（如 `<mux-video>`）才能支持
+4. `mediaStreamType` 对 `<mux-video>` 完全支持，对原生 `<video>` 元素通过判断 `duration === Infinity` 来推断
+5. `detail` 参数在 dispatch 中直接传递（不是 `{ value: ... }` 的形式）
 
-```jsx
-import { useEffect } from 'react';
-import { useMediaState } from 'media-chrome/react';
+---
 
-function PlayerAnalytics() {
-  const paused = useMediaState('paused');
-  
-  // ✅ 正确：在 useEffect 中处理副作用
-  useEffect(() => {
-    if (!paused) {
-      // 发送播放事件到分析系统
-      analytics.track('play');
-    }
-  }, [paused]);
-  
-  return null;
-}
-```
+## 参考链接
+
+- NextJS 示例：https://media-chrome-demo-nextjs-mux.vercel.app/media-store-hooks
+- Material UI 示例：https://media-chrome-demo-nextjs-mux.vercel.app/material-ui-player-chrome
+- 源码：`examples/nextjs-with-typescript/`
